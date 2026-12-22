@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#112757" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ГРАНЬ" />
+  <title>ГРАНЬ // /ankety/ — Полароид-доска анкет</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div id="camera-flash" class="camera-flash" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Retro Imageboard + Zine Navigation Bar -->
+  <header class="board-topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <button id="btn-brand-home" class="brand-link" title="На главную доску">
+          <span class="brand-icon-wrap">
+            <img src="assets/logo.jpg" alt="ГРАНЬ логотип" class="brand-icon" />
+          </span>
+          <span class="brand-titles">
+            <span class="brand-name">ГРАНЬ <span class="board-slash">/ankety/</span></span>
+            <span class="brand-sub" id="db-engine-badge">Supabase Cloud • Realtime ⚡</span>
+          </span>
+        </button>
+
+        <nav class="board-brackets" aria-label="Разделы доски">
+          <button class="bracket-btn active" data-nav="register">[ /анкета/ ]</button>
+          <button class="bracket-btn" data-nav="board">[ /доска/ <span id="nav-count">0</span> ]</button>
+          <button class="bracket-btn accent-room" data-nav="rooms">[ /комнаты/ ]</button>
+          <button class="bracket-btn" data-nav="threads">[ /треды/ <span id="nav-thread-count">0</span> ]</button>
+          <button class="bracket-btn" data-nav="map">[ /карта/ ]</button>
+          <button class="bracket-btn accent-chat" data-nav="chats">[ /чаты/ <span id="nav-chat-count">0</span> ]</button>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-pwa-install" class="retro-chip-btn pwa-install-btn hidden" title="Установить ГРАНЬ как приложение">
+          📲 Приложение
+        </button>
+        <button id="btn-radio-toggle" class="retro-chip-btn radio-btn" title="Аналоговое Lo-Fi радио 98.4 FM">
+          📻 Lo-Fi
+        </button>
+        <button id="btn-sound-toggle" class="retro-chip-btn active" title="Звук затвора Polaroid и чата">
+          ♪ Звук
+        </button>
+
+        <div id="auth-logged-out-controls" class="auth-controls">
+          <button id="btn-open-login" class="retro-chip-btn">Войти</button>
+          <button id="btn-go-register" class="retro-action-btn">+ Анкета</button>
+        </div>
+
+        <div id="auth-logged-in-controls" class="auth-controls hidden">
+          <button id="current-user-pill" class="user-pill" title="Открыть свой полароид">
+            <span class="pill-dot"></span>
+            <span id="pill-nick">анон</span>
+            <span id="pill-id-tag" class="pill-id">человек</span>
+          </button>
+          <button id="btn-logout" class="retro-chip-btn danger-chip" title="Выйти из аккаунта">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- =================================================================== -->
+    <!-- VIEW 1: QUESTIONNAIRE REGISTRATION + PHOTOBOOTH                     -->
+    <!-- =================================================================== -->
+    <section id="view-register" class="view-section">
+      <div class="register-intro">
+        <div class="intro-top-row">
+          <div class="intro-badge-row">
+            <span class="mono-tag">ДОСЬЕ-РЕГИСТРАЦИЯ // v3.0 SUPABASE</span>
+            <span class="greentext-inline">&gt; облачная БД Supabase + Storage + Realtime мультиплеер</span>
+          </div>
+          <div class="entry-auth-switch">
+            <button type="button" id="btn-inline-login" class="retro-chip-btn dark-chip">
+              Уже есть аккаунт? Войти →
+            </button>
+            <button type="button" id="btn-skip-to-board" class="ghost-link-btn">
+              На доску →
+            </button>
+          </div>
+        </div>
+
+        <div class="intro-hero-grid">
+          <div>
+            <h1>Создай свой полароид на доске <span class="highlight-orange">ГРАНЬ</span></h1>
+            <p class="intro-desc">
+              Выбери <strong>Default</strong> или <strong>Advanced</strong>, сними кадр в <strong>аналоговой фотобудке</strong>,
+              настрой энергию, ред-флаг и симпатии — всё сохраняется в облачном <strong>Supabase</strong> и синхронизируется в реальном времени.
+            </p>
+          </div>
+
+          <div class="form-progress-box">
+            <div class="progress-head">
+              <span>ЗАПОЛНЕННОСТЬ ДОСЬЕ</span>
+              <strong id="form-fill-pct">25%</strong>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="form-fill-bar" class="progress-bar-fg" style="width: 25%"></div>
+            </div>
+            <div class="progress-steps-mini">
+              <span class="p-step active">01 Вход</span>
+              <span class="p-step">02 Вайб</span>
+              <span class="p-step">03 Острота</span>
+              <span class="p-step">04 Мэтчи</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-switcher" role="tablist" aria-label="Режим анкеты">
+          <button type="button" class="mode-btn active" data-mode="default" role="tab" aria-selected="true">
+            <span class="mode-code">[ DEFAULT ]</span>
+            <span class="mode-caption">Базовая анкета: музыка, кино, характер и ред-флаг</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="advanced" role="tab" aria-selected="false">
+            <span class="mode-code">[ ADVANCED ]</span>
+            <span class="mode-caption">Самоидентификация (хоть коробка), 3 часа ночи, ирония &amp; абсурд</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="register-layout">
+        <form id="questionnaire-form" class="dossier-form" novalidate>
+          <!-- Block 01 -->
+          <fieldset class="form-card">
+            <legend>01 // УЧЁТНАЯ ЗАПИСЬ И ФОТО <span class="legend-tag">[ВХОД]</span></legend>
+
+            <div class="field-grid three-col">
+              <label class="field">
+                <span class="field-label">Ник на полароиде <span class="req">*</span></span>
+                <input type="text" id="f-nick" maxlength="26" placeholder="катя_плёнка" required />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Логин для входа <span class="req">*</span></span>
+                <div class="prefix-input-wrap">
+                  <span class="in-prefix">@</span>
+                  <input type="text" id="f-login" maxlength="22" placeholder="katya_film" required />
+                </div>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Пароль / код <span class="req">*</span></span>
+                <input type="password" id="f-password" maxlength="32" placeholder="мин. 4 символа" required />
+              </label>
+            </div>
+
+            <div class="field-grid three-col">
+              <label class="field">
+                <span class="field-label">Возраст (или ощущаемый)</span>
+                <input type="text" id="f-age" maxlength="24" placeholder="20 / в душе 1998" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Город / локация</span>
+                <input type="text" id="f-city" maxlength="34" placeholder="Бишкек, 5 этаж" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Фильтр плёнки</span>
+                <select id="f-filter">
+                  <option value="vintage">Плёнка SX-70 (тёплая)</option>
+                  <option value="mint">Холодный мятный</option>
+                  <option value="clean">Оригинал без фильтра</option>
+                  <option value="noir">Ночной контраст</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="photo-picker-block">
+              <div class="photo-picker-top">
+                <span class="field-label">Фотография для карточки</span>
+                <div class="photo-btns-row">
+                  <button type="button" id="btn-open-photobooth" class="booth-launch-btn">
+                    📷 Фотобудка + стикеры
+                  </button>
+                  <label class="upload-btn">
+                    <input type="file" id="f-photo-file" accept="image/*" hidden />
+                    <span>↑ Загрузить фото</span>
+                  </label>
+                </div>
+              </div>
+              <div class="preset-avatars" id="preset-avatars" aria-label="Выбрать готовую арт-карточку"></div>
+            </div>
+          </fieldset>
+
+          <!-- Block 02 -->
+          <fieldset class="form-card">
+            <legend>02 // БАЗОВЫЙ ВАЙБ <span class="legend-tag">[DEFAULT]</span></legend>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Любимая музыкальная группа / трек</span>
+                <input type="text" id="f-music" maxlength="60" placeholder="Молчат Дома, Radiohead, Кино..." />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Любимый фильм / сериал / аниме</span>
+                <input type="text" id="f-movie" maxlength="60" placeholder="Трудности перевода, Евангелион..." />
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Книга, игра или любимое занятие</span>
+                <input type="text" id="f-hobby" maxlength="65" placeholder="Disco Elysium, плёночная фотография" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Идеальный вечер / напиток комфорта</span>
+                <input type="text" id="f-comfort" maxlength="65" placeholder="зелёный чай и дождь за окном" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Твоя мысль дня (greentext на полароиде)</span>
+              <div class="greentext-input-wrap">
+                <span class="gt-prefix">&gt;</span>
+                <input type="text" id="f-quote" maxlength="100" placeholder="ищу кого-то, с кем можно молчать и слушать кассеты" />
+              </div>
+            </label>
+          </fieldset>
+
+          <!-- Block 03 -->
+          <fieldset class="form-card spicy-card">
+            <legend>03 // ХАРАКТЕР И ОСТРОТА <span class="legend-tag adv">[ВЛИЯЕТ НА КАРТОЧКУ]</span></legend>
+            <p class="spicy-note">
+              Энергия меняет <strong>ауру полароида</strong> и цвет узла на карте связей, ред-флаг ставится штампом, а за твой <strong>Hot Take</strong> люди голосуют на обороте снимка!
+            </p>
+
+            <div class="field">
+              <span class="field-label">Тип твоей социальной батарейки <span class="tag-pill">меняет ауру кадра</span></span>
+              <div class="energy-grid" id="energy-grid">
+                <button type="button" class="energy-card active" data-energy="chaos">
+                  <span class="e-ico">⚡</span>
+                  <span class="e-title">Хаотично-искренний</span>
+                  <span class="e-sub">оранжевая аура • +хаос</span>
+                </button>
+                <button type="button" class="energy-card" data-energy="night">
+                  <span class="e-ico">🌙</span>
+                  <span class="e-title">Ночной наблюдатель</span>
+                  <span class="e-sub">кобальтовая аура • 03:00</span>
+                </button>
+                <button type="button" class="energy-card" data-energy="cozy">
+                  <span class="e-ico">🌿</span>
+                  <span class="e-title">Уютный интроверт</span>
+                  <span class="e-sub">мятная аура • комфорт</span>
+                </button>
+                <button type="button" class="energy-card" data-energy="debate">
+                  <span class="e-ico">🔥</span>
+                  <span class="e-title">Дебатёр в 2 ночи</span>
+                  <span class="e-sub">огненный штамп • острота</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">⚑ Ред-флаг, которым ты втайне гордишься</span>
+                <input type="text" id="f-redflag" maxlength="75" placeholder="отвечаю через 3 дня, но зато искренне" />
+                <div class="quick-chips" data-target="f-redflag">
+                  <button type="button" class="chip-btn">ухожу по-английски</button>
+                  <button type="button" class="chip-btn">спорю о кино до 4 утра</button>
+                  <button type="button" class="chip-btn">живу на 4% батареи</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span class="field-label">🔥 Непопулярное мнение (Hot Take)</span>
+                <input type="text" id="f-hottake" maxlength="80" placeholder="холодный чай вкуснее горячего, и точка" />
+                <div class="quick-chips" data-target="f-hottake">
+                  <button type="button" class="chip-btn">пицца с ананасами — база</button>
+                  <button type="button" class="chip-btn">голосовые дольше 15с — зло</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Уровень иронии и сарказма: <strong id="val-irony">55%</strong></span>
+                <input type="range" id="f-irony" min="0" max="100" value="55" class="retro-range" />
+              </label>
+
+              <div class="archetype-live-box">
+                <span class="arch-k">ТВОЙ ТЕКУЩИЙ АРХЕТИП:</span>
+                <strong id="live-archetype">Искренний Исследователь</strong>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Block 04 -->
+          <fieldset id="advanced-fieldset" class="form-card advanced-card hidden">
+            <legend>04 // РАСШИРЕННАЯ АНКЕТА <span class="legend-tag adv">[ADVANCED]</span></legend>
+            <p class="advanced-note">
+              Творческий абсурд без перебора: поле «идентификация» напрямую участвует в рекомендациях и карте связей!
+            </p>
+
+            <label class="field">
+              <span class="field-label">Кем / чем ты себя идентифицируешь? <span class="tag-pill">влияет на мэтчи</span></span>
+              <input type="text" id="f-identity" maxlength="44" placeholder="например: коробка, ночной трамвай, уставший мотылёк" />
+              <div class="quick-chips" data-target="f-identity">
+                <span class="chips-label">Идеи:</span>
+                <button type="button" class="chip-btn">коробка</button>
+                <button type="button" class="chip-btn">ночной трамвай</button>
+                <button type="button" class="chip-btn">уставший мотылёк</button>
+                <button type="button" class="chip-btn">кассета TDK-90</button>
+                <button type="button" class="chip-btn">человек (пока что)</button>
+              </div>
+            </label>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Состояние души ровно в 03:17 ночи</span>
+                <input type="text" id="f-3am" maxlength="65" placeholder="гудящий уличный фонарь на пустой остановке" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Звук, описывающий твой характер</span>
+                <input type="text" id="f-sound" maxlength="65" placeholder="щелчок старого тумблера или шум дождя" />
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Имя файла, если б ты лежал(а) на Windows XP</span>
+                <input type="text" id="f-winxp" maxlength="50" placeholder="final_v2_ne_udalyat.txt" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Твоя бесполезная, но уважаемая суперсила</span>
+                <input type="text" id="f-power" maxlength="65" placeholder="угадываю секунду, когда закипит чайник" />
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Что принесёшь на конец света?</span>
+                <input type="text" id="f-apocalypse" maxlength="65" placeholder="термос с какао и полароид с 2 кадрами" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">Индекс странности: <strong id="val-weirdness">64%</strong></span>
+                <input type="range" id="f-weirdness" min="0" max="100" value="64" class="retro-range" />
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Block 05 -->
+          <fieldset class="form-card feelings-card">
+            <legend>05 // СИМПАТИИ И РЕКОМЕНДАЦИИ <span class="legend-tag match">[MATCH ENGINE]</span></legend>
+            <p class="feelings-note">
+              Укажи через запятую, к кому или к чему испытываешь чувства (например: <strong>коробка</strong>).
+              Каждый пользователь с такой идентификацией сразу попадёт в твои рекомендации и подсветится на карте связей!
+            </p>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">✦ Платонические чувства</span>
+                <input type="text" id="f-platonic" maxlength="90" placeholder="например: коробка, мотылёк, кассета" />
+                <div class="quick-chips" data-target="f-platonic" data-append="true">
+                  <button type="button" class="chip-btn">коробка</button>
+                  <button type="button" class="chip-btn">мотылёк</button>
+                  <button type="button" class="chip-btn">кассета</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span class="field-label">♥ Романтические чувства</span>
+                <input type="text" id="f-romantic" maxlength="90" placeholder="например: коробка, ночной трамвай" />
+                <div class="quick-chips" data-target="f-romantic" data-append="true">
+                  <button type="button" class="chip-btn">коробка</button>
+                  <button type="button" class="chip-btn">ночной трамвай</button>
+                  <button type="button" class="chip-btn">человек</button>
+                </div>
+              </label>
+            </div>
+
+            <div id="live-match-preview" class="live-match-preview hidden"></div>
+          </fieldset>
+
+          <div class="form-submit-row">
+            <div id="form-error" class="form-error hidden"></div>
+            <button type="submit" id="btn-submit-polaroid" class="shutter-submit-btn">
+              <span class="shutter-lens"></span>
+              <span>СОЗДАТЬ АККАУНТ И ПРОЯВИТЬ ПОЛАРОИД</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Right: Live Polaroid Preview -->
+        <aside class="preview-column">
+          <div class="preview-sticky">
+            <div class="preview-header">
+              <span>ЖИВОЙ КАДР</span>
+              <span id="preview-mode-badge" class="mono-pill">[DEFAULT]</span>
+            </div>
+
+            <div class="polaroid-card preview-polaroid energy-chaos" id="live-polaroid">
+              <div class="polaroid-tape"></div>
+              <div class="polaroid-photo-well filter-vintage" id="preview-photo-well">
+                <div class="polaroid-stickers">
+                  <span class="mode-sticker" id="preview-energy-badge">⚡ ХАОС</span>
+                </div>
+                <img id="preview-img" src="" alt="Предпросмотр фото" />
+                <div class="polaroid-gloss"></div>
+                <span class="photo-date-stamp" id="preview-date">22.12.26</span>
+              </div>
+              <div class="polaroid-chin">
+                <div class="polaroid-hand-row">
+                  <span class="polaroid-nick" id="preview-nick">аноним</span>
+                  <span class="polaroid-no" id="preview-login-tag">@login</span>
+                </div>
+                <div class="polaroid-id-line" id="preview-id">id: человек</div>
+                <div class="polaroid-quote-line" id="preview-quote">&gt; жду проявки на доске...</div>
+                <div class="preview-redflag-mini hidden" id="preview-redflag">⚑ —</div>
+              </div>
+            </div>
+
+            <div class="camera-tip-box">
+              <img src="assets/logo.jpg" alt="" class="tip-logo" />
+              <p>
+                Данные и фото сохраняются в облачном <strong>Supabase</strong> (Postgres + Storage + Realtime) — готово к деплою на Render!
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: POLAROID BOARD + DUET STRIPS + TIME CAPSULES                -->
+    <!-- =================================================================== -->
+    <section id="view-board" class="view-section hidden">
+      <div class="board-header-card">
+        <div class="board-header-left">
+          <div class="board-title-line">
+            <img src="assets/logo.jpg" alt="ГРАНЬ" class="board-emblem" />
+            <div>
+              <h2>/ankety/ — Стена Полароидов</h2>
+              <p class="board-meta-line">
+                Снимков: <strong id="stat-total">0</strong>
+                <span class="dot">•</span>
+                Подписок: <strong id="stat-following">0</strong>
+                <span class="dot">•</span>
+                Совпадений: <strong id="stat-matches">0</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-header-controls">
+          <button id="btn-roulette" class="roulette-btn" title="Случайная анкета с прогнозом">🎲 Рулетка</button>
+          <button id="btn-open-capsule-create" class="capsule-launch-btn" title="Запечатать капсулу времени">⏳ Капсула</button>
+          <input type="search" id="board-search" class="retro-search" placeholder="Поиск: коробка, музыка..." />
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all">Все</button>
+            <button class="filter-pill" data-filter="matches">★ Мэтчи</button>
+            <button class="filter-pill" data-filter="following">♥ Подписки</button>
+            <button class="filter-pill" data-filter="advanced">Advanced</button>
+            <button class="filter-pill" data-filter="default">Default</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommended Matches Strip -->
+      <section id="matches-banner" class="matches-banner hidden">
+        <div class="matches-banner-head">
+          <div>
+            <span class="match-kicker">★ РЕКОМЕНДАЦИИ ПО ТВОИМ ЧУВСТВАМ</span>
+            <h3 id="matches-heading">Совпадения для тебя</h3>
+          </div>
+          <button id="btn-edit-feelings" class="retro-chip-btn">Новая анкета / симпатии</button>
+        </div>
+        <div id="matches-strip" class="polaroid-strip"></div>
+      </section>
+
+      <div id="no-profile-hint" class="info-strip hidden">
+        <span>&gt; Войди или заполни анкету (укажи симпатии вроде <strong>коробка</strong>), чтобы получать рекомендации, создавать дуэт-стрипы и писать в чаты.</span>
+        <div class="hint-btns">
+          <button id="btn-hint-login" class="retro-chip-btn dark-chip">Войти</button>
+          <button id="btn-hint-register" class="retro-action-btn small">Создать анкету</button>
+        </div>
+      </div>
+
+      <!-- Shelf A: Duet Photo-Booth Strips & Time Capsules Side-by-Side -->
+      <div class="board-extras-grid">
+        <section class="extras-shelf duets-shelf">
+          <div class="shelf-head">
+            <div>
+              <span class="shelf-kicker">🎞 ФОТОБУДКА-ДУЭТЫ</span>
+              <h3>Совместные полароид-стрипы</h3>
+            </div>
+            <span class="shelf-hint">Открой любую анкету → «🎞 Дуэт-стрип»</span>
+          </div>
+          <div id="duets-list" class="duets-list"></div>
+        </section>
+
+        <section class="extras-shelf capsules-shelf">
+          <div class="shelf-head">
+            <div>
+              <span class="shelf-kicker">⏳ КАПСУЛЫ ВРЕМЕНИ</span>
+              <h3>Запечатанные послания</h3>
+            </div>
+            <button type="button" id="btn-shelf-new-capsule" class="retro-chip-btn dark-chip">+ Запечатать</button>
+          </div>
+          <div id="capsules-list" class="capsules-list"></div>
+        </section>
+      </div>
+
+      <!-- Main Polaroid Grid -->
+      <div id="polaroid-grid" class="polaroid-grid"></div>
+
+      <div id="empty-board-state" class="empty-state hidden">
+        <p>&gt; По этому фильтру полароидов не найдено.</p>
+        <button id="btn-clear-filters" class="retro-chip-btn dark-chip">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: COZY /b/ MINI-THREADS ([ /треды/ ])                         -->
+    <!-- =================================================================== -->
+    <section id="view-threads" class="view-section hidden">
+      <div class="threads-header-card">
+        <div>
+          <span class="mono-tag">/b/ УЮТНЫЕ МИНИ-ТРЕДЫ</span>
+          <h2>Обсуждения, ночные мысли и полароид-вбросы</h2>
+          <p class="intro-desc">Кликни по номеру поста <code>No.2001</code>, чтобы процитировать его в ответе (<code>&gt;&gt;2001</code>). Строки с <code>&gt;</code> красятся в greentext.</p>
+        </div>
+        <button type="button" id="btn-toggle-new-thread" class="retro-action-btn">+ Создать тред</button>
+      </div>
+
+      <form id="new-thread-form" class="form-card thread-create-box hidden">
+        <legend>НОВЫЙ ТРЕД НА ДОСКЕ</legend>
+        <div class="field-grid two-col">
+          <label class="field">
+            <span class="field-label">Заголовок треда <span class="req">*</span></span>
+            <input type="text" id="t-title" maxlength="90" placeholder="Ночной тред: какой фильм сломал вам мозг?" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Тег темы</span>
+            <select id="t-tag">
+              <option value="вайб">[вайб]</option>
+              <option value="абсурд">[абсурд]</option>
+              <option value="музыка">[музыка]</option>
+              <option value="ночь">[ночь 03:17]</option>
+              <option value="вопрос">[вопрос]</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Текст поста (поддерживается &gt; greentext)</span>
+          <textarea id="t-body" rows="3" maxlength="500" placeholder="&gt; сижу с чаем&#10;Рассказывайте, как прошёл вечер!" required></textarea>
+        </label>
+        <div class="thread-create-foot">
+          <label class="check-inline">
+            <input type="checkbox" id="t-attach-polaroid" checked />
+            <span>Прикрепить мини-полароид моего профиля</span>
+          </label>
+          <button type="submit" class="retro-action-btn">Опубликовать тред</button>
+        </div>
+      </form>
+
+      <div id="threads-list" class="threads-list"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: CONSTELLATION CONNECTION MAP ([ /карта/ ])                  -->
+    <!-- =================================================================== -->
+    <section id="view-map" class="view-section hidden">
+      <div class="map-shell">
+        <div class="map-toolbar">
+          <div>
+            <span class="mono-tag">СОЗВЕЗДИЕ ГРАНИ // ИНТЕРАКТИВНЫЙ ГРАФ</span>
+            <h2>Карта связей, мэтчей и подписок</h2>
+          </div>
+          <div class="map-legend">
+            <span class="leg-item"><i class="leg-line rom"></i>Романт. мэтч</span>
+            <span class="leg-item"><i class="leg-line plat"></i>Платон. мэтч</span>
+            <span class="leg-item"><i class="leg-line sub"></i>Подписка</span>
+            <button type="button" id="btn-map-recenter" class="retro-chip-btn dark-chip">↻ Перестроить</button>
+          </div>
+        </div>
+        <div class="map-canvas-wrap">
+          <canvas id="constellation-canvas"></canvas>
+          <div id="map-tooltip" class="map-tooltip hidden"></div>
+          <div class="map-hint-pill">Перетаскивай узлы мышкой • Клик по портрету открывает полароид</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: DIRECT MESSAGES ([ /чаты/ ])                                -->
+    <!-- =================================================================== -->
+    <section id="view-chats" class="view-section hidden">
+      <div class="chats-shell">
+        <aside class="chats-sidebar">
+          <div class="chats-sidebar-head">
+            <div>
+              <h3>/чаты/ — Личные сообщения</h3>
+              <p class="chats-sub">Переписки с твоими подписками</p>
+            </div>
+            <span id="chats-following-badge" class="mono-pill">0 подп.</span>
+          </div>
+
+          <div id="chats-auth-gate" class="chats-empty-box hidden">
+            <p>&gt; Чтобы переписываться с подписками, войди в учётную запись или создай анкету.</p>
+            <div class="gate-btns">
+              <button type="button" id="btn-chat-login" class="retro-chip-btn dark-chip">Войти</button>
+              <button type="button" id="btn-chat-reg" class="retro-action-btn small">Создать анкету</button>
+            </div>
+          </div>
+
+          <div id="chats-no-subs" class="chats-empty-box hidden">
+            <p>&gt; У тебя пока нет подписок. Открой любой полароид на доске и нажми <strong>«+ Подписаться»</strong>!</p>
+            <button type="button" id="btn-chat-go-board" class="retro-action-btn small">Перейти на доску →</button>
+          </div>
+
+          <div id="chat-threads-list" class="chat-threads-list"></div>
+        </aside>
+
+        <div class="chat-main-pane">
+          <div id="chat-placeholder" class="chat-placeholder">
+            <img src="assets/logo.jpg" alt="" class="placeholder-logo" />
+            <h4>Выбери подписку слева</h4>
+            <p>&gt; здесь открываются личные переписки в стиле ретро-мессенджера</p>
+          </div>
+
+          <div id="chat-active-window" class="chat-active-window hidden">
+            <div class="chat-peer-header">
+              <div class="peer-info">
+                <button type="button" id="btn-chat-mobile-back" class="retro-chip-btn dark-chip mobile-only-btn" aria-label="Назад к списку чатов">←</button>
+                <img id="chat-peer-avatar" src="" alt="" class="peer-avatar" />
+                <div>
+                  <div class="peer-name-row">
+                    <strong id="chat-peer-nick">ник</strong>
+                    <span id="chat-peer-handle" class="peer-handle">@login</span>
+                    <span id="chat-peer-badge" class="peer-rel-badge">подписка</span>
+                  </div>
+                  <div id="chat-peer-meta" class="peer-meta">id: — • совместимость —%</div>
+                </div>
+              </div>
+              <button type="button" id="btn-chat-open-dossier" class="retro-chip-btn dark-chip">Полароид →</button>
+            </div>
+
+            <div id="chat-messages-box" class="chat-messages-box"></div>
+
+            <div id="chat-typing-row" class="chat-typing-row hidden">
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+              <span id="chat-typing-label">печатает...</span>
+            </div>
+
+            <form id="chat-composer" class="chat-composer">
+              <button type="button" id="btn-send-polaroid-card" class="composer-tool-btn" title="Отправить свой мини-полароид">📷</button>
+              <button type="button" id="btn-send-dm-capsule" class="composer-tool-btn" title="Отправить запечатанную капсулу (откроется через 15 сек)">⏳</button>
+              <button type="button" id="btn-send-greentext" class="composer-tool-btn" title="Вставить > greentext">&gt;</button>
+              <input type="text" id="chat-input" maxlength="400" placeholder="Написать сообщение..." autocomplete="off" />
+              <button type="submit" class="retro-action-btn">Отправить</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: INTERACTIVE SPATIAL ROOMS ([ /комнаты/ ])                   -->
+    <!-- =================================================================== -->
+    <section id="view-rooms" class="view-section hidden">
+      <div class="room-shell">
+        <div class="room-topbar">
+          <div class="room-selector-group">
+            <select id="room-select" class="room-select" aria-label="Выбрать комнату"></select>
+            <button type="button" id="btn-new-room" class="retro-action-btn small">+ Личная</button>
+            <button type="button" id="btn-room-invite" class="retro-chip-btn" title="Пригласить по ссылке или в ЛС">📨 Пригласить</button>
+            <button type="button" id="btn-room-portal" class="retro-chip-btn" title="Поставить дверь-бинд в другую комнату">🚪 Дверь-бинд</button>
+          </div>
+
+          <div class="room-avatar-controls">
+            <label class="room-ctrl-pill">
+              <span>Скин:</span>
+              <select id="room-avatar-skin"></select>
+            </label>
+            <label class="room-ctrl-pill">
+              <span>Размер: <strong id="room-size-val">1.0×</strong></span>
+              <input type="range" id="room-avatar-size" min="0.6" max="1.6" step="0.1" value="1.0" />
+            </label>
+            <button type="button" id="btn-room-mic" class="retro-chip-btn mic-btn" title="Живой 3D-голос по микрофону (WebRTC)">🎙 Микрофон</button>
+            <button type="button" id="btn-room-webcam" class="retro-chip-btn">🎥 Вебка</button>
+            <button type="button" id="btn-room-audio" class="retro-chip-btn">🎧 3D-Звук: ВЫКЛ</button>
+            <button type="button" id="btn-neighbor-move" class="retro-chip-btn" title="Отправить соседа за стену">🚶 За стену</button>
+          </div>
+        </div>
+
+        <div id="room-audio-hud" class="room-audio-hud">
+          📍 Ходи на WASD / стрелках или кликай по полу • Видео телика играет прямо на стене комнаты
+        </div>
+
+        <div class="room-canvas-frame">
+          <div class="room-canvas-stage">
+            <video id="room-webcam-video" autoplay playsinline muted class="hidden"></video>
+            <audio id="room-speaker-audio" class="hidden"></audio>
+            <canvas id="room-canvas" width="960" height="560"></canvas>
+
+            <!-- Pinned In-World Wall TV Screen (Chromeless YT IFrame API + Custom Synced Controls) -->
+            <div id="in-world-tv" class="in-world-tv">
+              <div class="wall-tv-bezel">
+                <button type="button" id="wall-tv-standby" class="wall-tv-standby" title="Включить YouTube на стене комнаты">
+                  <span class="crt-scanlines"></span>
+                  <span class="standby-ico">📺</span>
+                  <span class="standby-txt">ВКЛЮЧИТЬ ТЕЛИК</span>
+                  <span class="standby-sub">синхронно для всей комнаты</span>
+                </button>
+                <div id="wall-tv-player" class="wall-tv-player hidden"></div>
+                <div id="wall-tv-shield" class="wall-tv-shield hidden" title="Клик — пауза / продолжить для всех">
+                  <span id="wall-tv-pause-badge" class="wall-tv-pause-badge hidden">⏸ ПАУЗА</span>
+                </div>
+              </div>
+              <div class="wall-tv-transport hidden" id="wall-tv-transport">
+                <button type="button" id="btn-wall-tv-playpause" class="tv-t-btn" title="Пауза / Продолжить для всех">⏸</button>
+                <input type="range" id="wall-tv-seek" class="wall-tv-seek" min="0" max="100" step="1" value="0" title="Перемотать для всех" />
+                <span id="wall-tv-time" class="wall-tv-time">0:00</span>
+                <button type="button" id="btn-wall-tv-mute" class="tv-t-btn" title="Выключить/включить звук у себя">🔊</button>
+              </div>
+              <div class="wall-tv-bar">
+                <span id="wall-tv-title" class="wall-tv-title">📺 ТЕЛИК ВЫКЛ</span>
+                <div class="wall-tv-btns">
+                  <button type="button" id="btn-wall-tv-remote" title="Сменить видео / пульт">🎛</button>
+                  <button type="button" id="btn-wall-tv-zoom" title="Увеличить экран">⤢</button>
+                  <button type="button" id="btn-wall-tv-off" title="Выключить телик для всех">⏹</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Gamepad Deck (Virtual 360° Joystick + Context Action [E]) -->
+        <div id="room-touch-controls" class="room-touch-controls" aria-label="Сенсорное управление комнатой">
+          <div class="touch-stick-cluster">
+            <div id="touch-joystick-base" class="touch-joystick-base" role="application" aria-label="Джойстик перемещения">
+              <div class="touch-joystick-cross"></div>
+              <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+            </div>
+            <span class="touch-hint-sub">Тяни, чтобы ходить • Тап по полу тоже работает</span>
+          </div>
+
+          <div class="touch-actions-cluster">
+            <button type="button" id="btn-touch-action-e" class="touch-action-e-btn" aria-label="Взаимодействовать (E)">
+              <span class="touch-e-key">E</span>
+              <span id="touch-action-e-label" class="touch-e-label">Действие</span>
+            </button>
+            <button type="button" id="btn-touch-mic-quick" class="touch-quick-btn" aria-label="Микрофон 3D">
+              🎙
+            </button>
+          </div>
+        </div>
+
+        <div class="room-bottombar">
+          <div class="room-quick-objects">
+            <button type="button" id="btn-room-open-game" class="retro-chip-btn dark-chip">♟ Шахматы / Шашки</button>
+            <button type="button" id="btn-room-open-tv" class="retro-chip-btn dark-chip">📺 Телик</button>
+            <button type="button" id="btn-room-open-speaker" class="retro-chip-btn dark-chip">🔊 Колонка 3D</button>
+            <div class="room-emotes">
+              <button type="button" class="chip-btn room-emote-btn" data-emote="👋 привет!">👋</button>
+              <button type="button" class="chip-btn room-emote-btn" data-emote="📦 уют">📦</button>
+              <button type="button" class="chip-btn room-emote-btn" data-emote="☕ чай">☕</button>
+              <button type="button" class="chip-btn room-emote-btn" data-emote="🎧 вайб">🎧</button>
+            </div>
+          </div>
+
+          <form id="room-say-form" class="room-say-form">
+            <input type="text" id="room-say-input" maxlength="60" placeholder="Сказать в облачко над головой..." />
+            <button type="submit" class="retro-action-btn small">Сказать</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LOGIN                                                          -->
+  <!-- ===================================================================== -->
+  <div id="login-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="login-title" class="mono-meta">ГРАНЬ // ВХОД В УЧЁТНУЮ ЗАПИСЬ</span>
+        <button type="button" id="btn-close-login" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="login-form" class="auth-modal-body" novalidate>
+        <p class="auth-intro">Введи <strong>@логин</strong> и <strong>пароль</strong> своего аккаунта на <strong>ГРАНИ</strong>.</p>
+        <label class="field">
+          <span class="field-label">Логин</span>
+          <div class="prefix-input-wrap">
+            <span class="in-prefix">@</span>
+            <input type="text" id="login-handle" placeholder="katya_film" required />
+          </div>
+        </label>
+        <label class="field">
+          <span class="field-label">Пароль</span>
+          <input type="password" id="login-password" placeholder="••••••" required />
+        </label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="retro-action-btn full-width">Войти в аккаунт →</button>
+        <div class="demo-accounts-box">
+          <span class="demo-label">Быстрый демо-вход (пароль 1234):</span>
+          <div class="demo-chips">
+            <button type="button" class="chip-btn demo-login-btn" data-login="box_04" data-pass="1234">@box_04 (коробка)</button>
+            <button type="button" class="chip-btn demo-login-btn" data-login="tram_07" data-pass="1234">@tram_07 (трамвай)</button>
+            <button type="button" class="chip-btn demo-login-btn" data-login="lina_35mm" data-pass="1234">@lina_35mm</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ANALOG PHOTOBOOTH (Webcam / Upload + Grain + Leak + Stickers)  -->
+  <!-- ===================================================================== -->
+  <div id="photobooth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="booth-title">
+    <div class="booth-window">
+      <div class="dossier-modal-bar">
+        <span id="booth-title" class="mono-meta">📷 АНАЛОГОВАЯ ФОТОБУДКА ГРАНИ // РЕДАКТОР КАДРА</span>
+        <button type="button" id="btn-close-booth" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="booth-body">
+        <div class="booth-stage-wrap">
+          <video id="booth-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="booth-canvas" width="420" height="420"></canvas>
+          <div id="booth-countdown" class="booth-countdown hidden">3</div>
+        </div>
+        <div class="booth-controls">
+          <div class="booth-btn-group">
+            <button type="button" id="btn-booth-webcam" class="retro-chip-btn dark-chip">🎥 Включить веб-камеру</button>
+            <label class="upload-btn">
+              <input type="file" id="booth-file-input" accept="image/*" hidden />
+              <span>↑ Своё фото</span>
+            </label>
+          </div>
+
+          <div class="booth-section">
+            <span class="field-label">Плёночный фильтр</span>
+            <div class="booth-pills" id="booth-filters">
+              <button type="button" class="chip-btn active" data-bf="sx70">SX-70 Тёплый</button>
+              <button type="button" class="chip-btn" data-bf="mint">Мятный Кодак</button>
+              <button type="button" class="chip-btn" data-bf="noir">Нуар 98</button>
+              <button type="button" class="chip-btn" data-bf="vhs">VHS Сдвиг</button>
+            </div>
+          </div>
+
+          <div class="booth-section">
+            <span class="field-label">Аналоговые эффекты</span>
+            <div class="booth-checks">
+              <label class="check-inline"><input type="checkbox" id="booth-grain" checked /> Зерно плёнки</label>
+              <label class="check-inline"><input type="checkbox" id="booth-leak" checked /> Утечка света</label>
+              <label class="check-inline"><input type="checkbox" id="booth-date" checked /> Дата-штамп</label>
+            </div>
+          </div>
+
+          <div class="booth-section">
+            <span class="field-label">Штамп-стикеры на кадр</span>
+            <div class="booth-pills" id="booth-stickers">
+              <button type="button" class="chip-btn" data-st="🔷 ГРАНЬ">🔷 ГРАНЬ</button>
+              <button type="button" class="chip-btn" data-st="📦 КОРОБКА">📦 КОРОБКА</button>
+              <button type="button" class="chip-btn" data-st="✦ 03:17">✦ 03:17</button>
+              <button type="button" class="chip-btn" data-st="⚑ RED FLAG">⚑ RED FLAG</button>
+              <button type="button" class="chip-btn" data-st="♥ 98 FM">♥ 98 FM</button>
+              <button type="button" class="chip-btn" data-st="CLEAR">Очистить</button>
+            </div>
+          </div>
+
+          <div class="booth-actions">
+            <button type="button" id="btn-booth-snap" class="retro-action-btn full-width">
+              ● СДЕЛАТЬ СНИМОК И ПРИМЕНИТЬ В АНКЕТУ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DUET STRIP CREATOR                                             -->
+  <!-- ===================================================================== -->
+  <div id="duet-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="duet-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="duet-title" class="mono-meta">🎞 СОЗДАТЬ СОВМЕСТНЫЙ ПОЛАРОИД-СТРИП</span>
+        <button type="button" id="btn-close-duet" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="duet-form" class="auth-modal-body">
+        <div id="duet-preview-slot" class="duet-preview-slot"></div>
+        <label class="field">
+          <span class="field-label">Подпись к совместному кадру</span>
+          <input type="text" id="duet-caption" maxlength="70" placeholder="встретились на конечной в 03:17" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Стикер на стрип</span>
+          <select id="duet-sticker">
+            <option value="⚡ ДУЭТ НОЧИ">⚡ ДУЭТ НОЧИ</option>
+            <option value="♥ МЭТЧ НА ГРАНИ">♥ МЭТЧ НА ГРАНИ</option>
+            <option value="📦 УЮТНЫЙ СОЮЗ">📦 УЮТНЫЙ СОЮЗ</option>
+            <option value="🎞 КАДР 35ММ">🎞 КАДР 35ММ</option>
+          </select>
+        </label>
+        <button type="submit" class="retro-action-btn full-width">Повесить дуэт-стрип на доску →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE TIME CAPSULE                                            -->
+  <!-- ===================================================================== -->
+  <div id="capsule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="capsule-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="capsule-title" class="mono-meta">⏳ ЗАПЕЧАТАТЬ КАПСУЛУ ВРЕМЕНИ</span>
+        <button type="button" id="btn-close-capsule" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="capsule-form" class="auth-modal-body">
+        <p class="auth-intro">Капсула будет запечатана сургучной печатью до истечения таймера, а потом проявится как секретный полароид!</p>
+        <label class="field">
+          <span class="field-label">Заголовок на конверте <span class="req">*</span></span>
+          <input type="text" id="cap-title" maxlength="60" placeholder="Открыть, когда захочется уюта" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Кому адресовано</span>
+          <input type="text" id="cap-target" maxlength="40" placeholder="для всей доски / @box_04" />
+        </label>
+        <label class="field">
+          <span class="field-label">Тайное послание внутри <span class="req">*</span></span>
+          <textarea id="cap-message" rows="3" maxlength="280" placeholder="&gt; привет из прошлого! надеюсь, ты сейчас пьёшь вкусный чай." required></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Через сколько откроется?</span>
+          <select id="cap-delay">
+            <option value="12">Через 12 секунд (быстрый тест!)</option>
+            <option value="60">Через 1 минуту</option>
+            <option value="3600">Через 1 час</option>
+            <option value="86400">Через 24 часа</option>
+          </select>
+        </label>
+        <button type="submit" class="retro-action-btn full-width">Запечатать капсулу ⏳</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DEVELOPING WINDOW                                              -->
+  <!-- ===================================================================== -->
+  <div id="develop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="develop-title">
+    <div class="develop-window">
+      <div class="camera-slot-bar">
+        <div class="slot-indicator"></div>
+        <span id="develop-title">POLAROID SX-70 // ПРОЯВКА КАДРА</span>
+        <span id="develop-percent" class="mono-pill">0%</span>
+      </div>
+      <div class="camera-slot-mouth" aria-hidden="true"></div>
+      <div class="develop-stage">
+        <div class="develop-polaroid-col">
+          <div class="polaroid-card developing-card" id="dev-polaroid">
+            <div class="polaroid-photo-well" id="dev-photo-well">
+              <img id="dev-img" src="" alt="Проявляющееся фото" />
+              <div class="chemical-fog" id="dev-fog"></div>
+              <div class="polaroid-gloss"></div>
+              <span class="photo-date-stamp" id="dev-date">22.12.26</span>
+            </div>
+            <div class="polaroid-chin developing-text" id="dev-chin">
+              <div class="polaroid-hand-row">
+                <span class="polaroid-nick" id="dev-nick">—</span>
+                <span class="polaroid-no" id="dev-no">No.0000</span>
+              </div>
+              <div class="polaroid-id-line" id="dev-id">id: —</div>
+              <div class="polaroid-quote-line" id="dev-quote">&gt; —</div>
+            </div>
+          </div>
+        </div>
+        <div class="develop-info-col developing-text" id="dev-details">
+          <div class="dev-status-line">
+            <span class="status-led"></span>
+            <span id="dev-status-text">Затвор сработал — кадр проявляется...</span>
+          </div>
+          <div class="dev-progress-track">
+            <div id="dev-progress-fill" class="dev-progress-fill"></div>
+          </div>
+          <div id="dev-summary-fields" class="dev-summary-fields"></div>
+          <div id="dev-match-alert" class="dev-match-alert hidden"></div>
+          <div class="dev-actions">
+            <button type="button" id="btn-shake-polaroid" class="retro-chip-btn">〰 Встряхнуть</button>
+            <button type="button" id="btn-replay-sound" class="retro-chip-btn">♪ Звук</button>
+            <button type="button" id="btn-pin-to-board" class="retro-action-btn">На доску →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FULL DOSSIER + 3D FLIP + DUET + SUBSCRIBE + DM                 -->
+  <!-- ===================================================================== -->
+  <div id="dossier-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dossier-nick-title">
+    <div class="dossier-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="dossier-thread-meta" class="mono-meta">No.0000 • 22/12/26</span>
+        <div class="modal-bar-btns">
+          <button type="button" id="btn-flip-polaroid" class="retro-chip-btn">↻ Перевернуть (3D)</button>
+          <button type="button" id="btn-redevelop" class="retro-chip-btn">📸 Проявить</button>
+          <button type="button" id="btn-close-dossier" class="modal-close-btn" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+
+      <div class="dossier-modal-body">
+        <div class="dossier-left">
+          <div class="polaroid-flip-scene">
+            <div class="polaroid-flip-inner" id="modal-polaroid-flip">
+              <div class="polaroid-face polaroid-front">
+                <div class="polaroid-card modal-polaroid" id="modal-polaroid">
+                  <div class="polaroid-photo-well" id="modal-photo-well">
+                    <img id="modal-img" src="" alt="Фото профиля" />
+                    <div class="polaroid-gloss"></div>
+                    <span class="photo-date-stamp" id="modal-date">22.12.26</span>
+                  </div>
+                  <div class="polaroid-chin">
+                    <div class="polaroid-hand-row">
+                      <span class="polaroid-nick" id="dossier-nick-title">ник</span>
+                      <span class="polaroid-no" id="modal-no">No.0000</span>
+                    </div>
+                    <div class="polaroid-id-line" id="modal-id">id: человек</div>
+                    <div class="polaroid-quote-line" id="modal-quote">&gt; ...</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="polaroid-face polaroid-back">
+                <div class="polaroid-back-card">
+                  <div class="back-film-stamp">GRAN-600 LAND FILM // ОБРАТНАЯ СТОРОНА</div>
+                  <div id="back-archetype" class="back-archetype">Архетип</div>
+                  <div id="back-redflag" class="back-redflag">⚑ Ред-флаг</div>
+
+                  <div class="back-hottake-box">
+                    <div class="back-ht-title">🔥 HOT TAKE ГОЛОСОВАНИЕ</div>
+                    <p id="back-hottake-text" class="back-ht-quote">—</p>
+                    <div class="ht-vote-row">
+                      <button type="button" id="btn-vote-based" class="ht-btn based">База (<span id="ht-based-cnt">0</span>)</button>
+                      <button type="button" id="btn-vote-hot" class="ht-btn spicy">Спорно (<span id="ht-spicy-cnt">0</span>)</button>
+                    </div>
+                  </div>
+
+                  <div class="back-notes-box">
+                    <div class="back-notes-title">✎ ЗАМЕТКИ НА ОБОРОТЕ</div>
+                    <div id="back-notes-list" class="back-notes-list"></div>
+                    <form id="back-note-form" class="back-note-form">
+                      <input type="text" id="back-note-input" maxlength="70" placeholder="Чиркнуть пару слов..." />
+                      <button type="submit">+</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dossier-interact-stack">
+            <div class="sub-stats-bar">
+              <span>Подписчиков: <strong id="modal-followers-cnt">0</strong></span>
+              <span>•</span>
+              <span id="modal-compat-badge">Совместимость: —</span>
+            </div>
+            <div class="dossier-action-btns">
+              <button type="button" id="btn-subscribe" class="sub-btn">+ Подписаться</button>
+              <button type="button" id="btn-open-dm" class="dm-btn hidden">✉ Написать</button>
+            </div>
+            <div class="dossier-action-btns">
+              <button type="button" id="btn-make-duet" class="duet-action-btn hidden">🎞 Дуэт-стрип</button>
+              <button type="button" id="btn-spark" class="spark-btn">✦ Искра (<span id="modal-sparks">0</span>)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-right" id="dossier-fields-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: POLAROID ROULETTE                                              -->
+  <!-- ===================================================================== -->
+  <div id="roulette-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roulette-title">
+    <div class="roulette-window">
+      <div class="dossier-modal-bar">
+        <span id="roulette-title" class="mono-meta">🎲 РУЛЕТКА ПОЛАРОИДОВ // СЛУЧАЙНАЯ ВСТРЕЧА</span>
+        <button type="button" id="btn-close-roulette" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="roulette-body">
+        <div id="roulette-card-slot" class="roulette-card-slot"></div>
+        <div class="roulette-right">
+          <div class="compat-meter-box">
+            <span class="arch-k">ХИМИЯ И СОВМЕСТИМОСТЬ</span>
+            <div class="compat-big-num" id="roulette-compat-pct">88%</div>
+            <div class="progress-bar-bg"><div id="roulette-compat-bar" class="progress-bar-fg"></div></div>
+          </div>
+          <div class="forecast-box">
+            <span class="arch-k">ПРОГНОЗ ВАШЕГО ДИАЛОГА</span>
+            <p id="roulette-forecast">—</p>
+          </div>
+          <div class="roulette-btns">
+            <button type="button" id="btn-roulette-again" class="retro-chip-btn dark-chip">🎲 Крутить ещё</button>
+            <button type="button" id="btn-roulette-open" class="retro-action-btn">Открыть анкету →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE PRIVATE ROOM                                            -->
+  <!-- ===================================================================== -->
+  <div id="private-room-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="pr-title" class="mono-meta">🔒 СОЗДАТЬ ЛИЧНУЮ КОМНАТУ</span>
+        <button type="button" id="btn-close-private-room" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="private-room-form" class="auth-modal-body">
+        <p class="auth-intro">Личная комната сохраняется в БД — сюда можно переключиться в любой момент и включить свой телик.</p>
+        <label class="field">
+          <span class="field-label">Название комнаты <span class="req">*</span></span>
+          <input type="text" id="pr-name" maxlength="42" placeholder="Квартира коробки и чая" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Код доступа (необязательно)</span>
+          <input type="text" id="pr-code" maxlength="16" placeholder="например: 0317" />
+        </label>
+        <label class="field">
+          <span class="field-label">Интерьер и планировка комнаты</span>
+          <select id="pr-theme">
+            <option value="loft">🏠 Квартира ГРАНИ (3 зоны, винил-кухня)</option>
+            <option value="night">🌧 Ночной балкон 03:17 (дождь и гирлянда)</option>
+            <option value="cinema">🎬 Кинозал / VHS-подвал (огромный экран)</option>
+            <option value="cafe">☕ Кофейня и клуб 24/7 (кабинки и 2 стола)</option>
+          </select>
+        </label>
+        <button type="submit" class="retro-action-btn full-width">Создать и войти →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CHESS & CHECKERS GAME TABLE                                    -->
+  <!-- ===================================================================== -->
+  <div id="game-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
+    <div class="game-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="game-modal-title" class="mono-meta">♟ ИГРОВОЙ СТОЛИК КОМНАТЫ</span>
+        <button type="button" id="btn-close-game" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="game-modal-body">
+        <div class="game-controls-bar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" data-game-type="chess">♟ Шахматы</button>
+            <button type="button" class="filter-pill" data-game-type="checkers">⚫ Шашки</button>
+          </div>
+          <label class="check-inline">
+            <input type="checkbox" id="game-vs-bot" checked />
+            <span>Играть против соседа</span>
+          </label>
+          <button type="button" id="btn-game-reset" class="retro-chip-btn dark-chip">↻ Новая партия</button>
+        </div>
+        <div id="game-status-text" class="game-status-bar">Ход Белых</div>
+        <div id="game-board-grid" class="game-board-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: TV REMOTE CONTROL (Video plays directly on the room wall!)     -->
+  <!-- ===================================================================== -->
+  <div id="tv-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tv-modal-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="tv-modal-title" class="mono-meta">🎛 ПУЛЬТ НАСТЕННОГО ТЕЛИКА // YOUTUBE</span>
+        <button type="button" id="btn-close-tv" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="auth-modal-body">
+        <div id="tv-now-playing" class="game-status-bar">📺 Выбери ролик — он заиграет на стене для всех!</div>
+        <form id="tv-url-form" class="tv-url-form">
+          <input type="text" id="tv-url-input" placeholder="Ссылка на YouTube (youtube.com/watch?v=... или youtu.be/...)" />
+          <button type="submit" class="retro-action-btn">Включить</button>
+        </form>
+        <div class="tv-presets-row">
+          <span class="chips-label">Каналы и ролики:</span>
+          <button type="button" class="chip-btn tv-preset-btn" data-vid="dQw4w9WgXcQ" data-title="Rick Astley — Never Gonna Give You Up (перемотка)">🎵 Клип (с перемоткой)</button>
+          <button type="button" class="chip-btn tv-preset-btn" data-vid="mPZkdNFkNps" data-title="Rain Sounds on Window">🌧 Дождь за окном</button>
+          <button type="button" class="chip-btn tv-preset-btn" data-vid="jfKfPfyJRdk" data-title="Lofi Girl — beats to relax/study">📻 Lo-Fi Live</button>
+          <button type="button" class="chip-btn tv-preset-btn" data-vid="4xDzrJKXOOY" data-title="Synthwave Radio — beats to chill/game">🌆 Synthwave Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: 3D MUSIC SPEAKER (Radio Browser + Audius + Local MP3 + Synth)  -->
+  <!-- ===================================================================== -->
+  <div id="speaker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="speaker-title">
+    <div class="auth-modal-window speaker-window">
+      <div class="dossier-modal-bar">
+        <span id="speaker-title" class="mono-meta">🔊 3D-КОЛОНКА КОМНАТЫ // МУЗЫКА И РАДИО</span>
+        <button type="button" id="btn-close-speaker" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="auth-modal-body">
+        <div id="speaker-now-playing" class="game-status-bar">🔊 Сейчас: Встроенный Lo-Fi винил</div>
+        <p class="auth-intro">Музыка из колонки идёт прямо через <strong>3D-звук (HRTF + глухота за стеной)</strong> из Винил-комнаты!</p>
+
+        <div class="speaker-presets">
+          <button type="button" id="btn-speaker-synth" class="chip-btn">🎹 Встроенный Lo-Fi</button>
+          <button type="button" class="chip-btn speaker-preset-btn" data-url="https://ice1.somafm.com/groovesalad-128-mp3" data-title="SomaFM Groove Salad">📻 Groove Salad</button>
+          <button type="button" class="chip-btn speaker-preset-btn" data-url="https://ice1.somafm.com/vaporwaves-128-mp3" data-title="SomaFM Vaporwaves">🌆 Vaporwaves</button>
+          <button type="button" class="chip-btn speaker-preset-btn" data-url="https://ice1.somafm.com/lush-128-mp3" data-title="SomaFM Lush Indie">🌿 Lush Indie</button>
+          <label class="upload-btn">
+            <input type="file" id="speaker-file-input" accept="audio/*" hidden />
+            <span>↑ Свой MP3/OGG</span>
+          </label>
+        </div>
+
+        <form id="speaker-search-form" class="speaker-search-form">
+          <select id="speaker-source-type">
+            <option value="radio">📻 Радио (Radio Browser)</option>
+            <option value="audius">🎵 Треки (Audius API)</option>
+          </select>
+          <input type="text" id="speaker-search-input" placeholder="Поиск: lofi, jazz, synthwave, артист..." />
+          <button type="submit" class="retro-action-btn small">Найти</button>
+        </form>
+
+        <div id="speaker-results" class="speaker-results">
+          <div class="qa-q">Введи запрос выше, чтобы найти живую радиостанцию или трек с Audius.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: INVITE TO ROOM (URL Link + Clickable DM Invite!)               -->
+  <!-- ===================================================================== -->
+  <div id="invite-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="invite-title" class="mono-meta">📨 ПРИГЛАСИТЬ В КОМНАТУ</span>
+        <button type="button" id="btn-close-invite" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="auth-modal-body">
+        <label class="field">
+          <span class="field-label">Прямая ссылка-приглашение</span>
+          <div class="tv-url-form">
+            <input type="text" id="invite-link-input" readonly />
+            <button type="button" id="btn-copy-invite" class="retro-action-btn small">Копировать</button>
+          </div>
+        </label>
+        <div class="field">
+          <span class="field-label">Или отправить приглашение на сайте прямо в ЛС:</span>
+          <div id="invite-friends-list" class="invite-friends-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE PORTAL BIND-DOOR IN PUBLIC ROOM                         -->
+  <!-- ===================================================================== -->
+  <div id="portal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="portal-title">
+    <div class="auth-modal-window">
+      <div class="dossier-modal-bar">
+        <span id="portal-title" class="mono-meta">🚪 ПОСТАВИТЬ ДВЕРЬ-БИНД (ПОРТАЛ)</span>
+        <button type="button" id="btn-close-portal" class="modal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="portal-form" class="auth-modal-body">
+        <p class="auth-intro">Дверь появится прямо там, где сейчас стоит твой аватар — любой сможет кликнуть по ней (или нажать <code>E</code>) и мгновенно перейти в привязанную комнату!</p>
+        <label class="field">
+          <span class="field-label">Куда ведёт дверь?</span>
+          <select id="portal-target-room" required></select>
+        </label>
+        <label class="field">
+          <span class="field-label">Табличка на двери (необязательно)</span>
+          <input type="text" id="portal-label-input" maxlength="26" placeholder="например: в мою коробку" />
+        </label>
+        <button type="submit" class="retro-action-btn full-width">Установить дверь-бинд 🚪</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="board-footer">
+    <span>ГРАНЬ // /ankety/ — Supabase Cloud + PWA 🔒</span>
+    <span>•</span>
+    <span>Готово к деплою на Render Static Site</span>
+  </footer>
+
+  <!-- Mobile Bottom App Tab Bar (visible on smartphones & tablets <= 820px) -->
+  <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
+    <button type="button" class="mobile-nav-btn active" data-nav="register">
+      <span class="m-nav-ico">📝</span>
+      <span class="m-nav-txt">Анкета</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="board">
+      <span class="m-nav-ico">📷</span>
+      <span class="m-nav-txt">Доска</span>
+      <span id="m-nav-count" class="m-nav-badge">0</span>
+    </button>
+    <button type="button" class="mobile-nav-btn accent-room" data-nav="rooms">
+      <span class="m-nav-ico">🏠</span>
+      <span class="m-nav-txt">Комнаты</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="threads">
+      <span class="m-nav-ico">💬</span>
+      <span class="m-nav-txt">Треды</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav="map">
+      <span class="m-nav-ico">✦</span>
+      <span class="m-nav-txt">Карта</span>
+    </button>
+    <button type="button" class="mobile-nav-btn accent-chat" data-nav="chats">
+      <span class="m-nav-ico">✉</span>
+      <span class="m-nav-txt">Чаты</span>
+      <span id="m-nav-chat-count" class="m-nav-badge">0</span>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="api.js?v=6"></script>
+  <script src="features.js?v=6"></script>
+  <script src="rooms.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>

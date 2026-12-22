@@ -1,0 +1,47 @@
+{
+  "name": "ГРАНЬ // /ankety/",
+  "short_name": "ГРАНЬ",
+  "description": "Полароид-доска анкет, приватные чаты и интерактивные 3D-комнаты со звуком и общим теликом.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#112757",
+  "theme_color": "#112757",
+  "lang": "ru",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Стена полароидов",
+      "short_name": "Доска",
+      "url": "/?view=board",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "3D-Комнаты",
+      "short_name": "Комнаты",
+      "url": "/?view=rooms",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Личные чаты",
+      "short_name": "Чаты",
+      "url": "/?view=chats",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

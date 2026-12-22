@@ -1,0 +1,20 @@
+# Local legacy SQLite prototype & dev files (never publish to GitHub / Render)
+gran.db
+gran.db-journal
+gran.db-wal
+gran.db-shm
+server.py
+supabase_schema.sql
+*.db
+*.sqlite
+*.pyc
+__pycache__/
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env
+.env.*
